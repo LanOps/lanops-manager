@@ -22,5 +22,5 @@
             </a>
         </p>
     @endif
-    <a href="/events/{{ $event->slug }}#tickets" class="btn btn-orange btn-lg hero-cta">Get Your Ticket</a>
+    <a href="/events/{{ $event->slug }}#tickets" class="btn btn-orange btn-lg hero-cta">Get <span class="hero-cta-long">Your </span>Ticket</a>
 </div>

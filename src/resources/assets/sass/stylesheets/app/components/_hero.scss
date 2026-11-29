@@ -328,3 +328,203 @@
     display: inline-flex;
     gap: 8px;
 }
+
+/**
+ * Phones and tablets: the Next LAN / Tabletop / Stream blocks become compact cards so all of them fit on one
+ * screen (stacked full-size on phones they made the hero far taller than the screen and the first one hid under
+ * the header; side by side on tablets three columns ran off the edges).
+ * The hero also grows instead of clipping, in case a phone is too short for every card.
+ */
+@media (max-width: 991px) {
+    .hero-section {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+    }
+
+    .hero-content {
+        position: relative;
+        inset: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        // Clear the fixed header
+        padding: 76px 16px 24px;
+    }
+
+    // The "On Now" bar already leaves room for the header
+    .live-event-bar ~ .hero-section .hero-content {
+        padding-top: 20px;
+    }
+
+    .hero-events-grid {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+    }
+
+    .hero-event-col-divider {
+        display: none;
+    }
+
+    .hero-event-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "type  date"
+            "name  name"
+            "venue venue"
+            "count cta";
+        align-items: center;
+        column-gap: 10px;
+        width: 100%;
+        max-width: none;
+        padding: 12px 14px;
+        text-align: left;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-left: 3px solid $color_primary;
+        backdrop-filter: blur(4px);
+    }
+
+    .hero-event-type {
+        grid-area: type;
+        justify-self: start;
+        margin: 0;
+        padding: 3px 8px;
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .hero-event-date {
+        grid-area: date;
+        justify-self: end;
+        margin: 0;
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .hero-event-name {
+        grid-area: name;
+        margin: 8px 0 2px;
+        font-size: 24px;
+    }
+
+    .hero-event-link:hover,
+    .hero-event-link:focus {
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+    }
+
+    // Venue name only, on one line; the full address is on the event page
+    .hero-event-venue {
+        grid-area: venue;
+        margin: 0 0 8px;
+        font-size: 11px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        br,
+        .hero-event-address {
+            display: none;
+        }
+    }
+
+    .hero-countdown {
+        grid-area: count;
+        justify-content: flex-start;
+        gap: 4px;
+        margin: 0;
+    }
+
+    .hero-countdown-unit {
+        min-width: 40px;
+        padding: 5px 4px 4px;
+    }
+
+    .hero-countdown-value {
+        font-size: 17px;
+    }
+
+    .hero-countdown-label {
+        margin-top: 3px;
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .hero-cta {
+        grid-area: cta;
+        margin: 0;
+        padding: 8px 14px;
+        font-size: 15px;
+        white-space: nowrap;
+    }
+
+    .hero-cta-long {
+        display: none;
+    }
+
+    // "Coming Soon" block (no events): keep it centred
+    .hero-event-item--empty {
+        grid-template-columns: 1fr;
+        grid-template-areas: "type" "name" "date" "cta";
+        justify-items: center;
+        gap: 6px;
+        text-align: center;
+
+        .hero-event-type,
+        .hero-event-date {
+            justify-self: center;
+            text-align: center;
+        }
+    }
+}
+
+// Narrow phones (320-399px): squeeze the tag, countdown and button so they keep to one row each
+@media (max-width: 399px) {
+    .hero-event-item {
+        padding: 10px 12px;
+    }
+
+    .hero-event-type {
+        padding: 3px 6px;
+        font-size: 9px;
+        letter-spacing: 1.5px;
+        white-space: nowrap;
+    }
+
+    .hero-event-date {
+        font-size: 11px;
+    }
+
+    .hero-event-name {
+        font-size: 22px;
+    }
+
+    .hero-countdown {
+        gap: 3px;
+    }
+
+    .hero-countdown-unit {
+        min-width: 31px;
+        padding: 4px 2px 3px;
+    }
+
+    .hero-countdown-value {
+        font-size: 14px;
+    }
+
+    .hero-countdown-label {
+        font-size: 7px;
+        letter-spacing: 0.5px;
+    }
+
+    .hero-cta {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+}
