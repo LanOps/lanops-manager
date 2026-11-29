@@ -38,7 +38,7 @@
                 @endforeach
 
                 @if (empty($nextEvents))
-                    <div class="hero-event-item">
+                    <div class="hero-event-item hero-event-item--empty">
                         <span class="hero-event-type">Gaming Events</span>
                         <h2 class="hero-event-name">Coming Soon</h2>
                         <p class="hero-event-date">Stay tuned for our next event announcement</p>
