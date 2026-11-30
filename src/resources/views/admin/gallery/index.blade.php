@@ -27,7 +27,9 @@
 					<table width="100%" class="table table-striped table-hover" id="dataTables-example">
 						<thead>
 							<tr>
+								<th>Thumbnail</th>
 								<th>Name</th>
+								<th>Event</th>
 								<th>Description</th>
 								<th>URL</th>
 								<th>Status</th>
@@ -39,11 +41,24 @@
 						<tbody>
 							@foreach ($albums as $album)
 								<tr>
+									<td style="width: 5rem;">
+										@if ($cover = $album->getAlbumCoverImageUrl())
+											<img class="img-thumbnail" src="{{ $cover }}" alt="{{ $album->name }}" width="64" height="64" loading="lazy">
+										@endif
+									</td>
 									<td>{{ $album->name }}</td>
+									<td>
+										@if ($album->event)
+											{{ $album->event->display_name }}
+											<div class="small text-muted">{{ date('j M Y', strtotime($album->event->start)) }}</div>
+										@else
+											<span class="text-muted">None</span>
+										@endif
+									</td>
 									<td>{{ $album->description }}</td>
 									<td>{{ $album->slug }}</td>
 									<td>{{ $album->status }}</td>
-									<td>{{ $album->getMedia('images')->count() }}</td>
+									<td>{{ $album->images_count }}</td>
 									<td width="15%">
 										<a href="/admin/gallery/{{ $album->slug }}">
 											<button type="button" class="btn btn-primary btn-sm w-100">Edit</button>
@@ -60,6 +75,7 @@
 						</tbody>
 					</table>
 				</div>
+				{{ $albums->links() }}
 			</div>
 		</div>
 	</div>

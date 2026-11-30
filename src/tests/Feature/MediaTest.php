@@ -54,7 +54,8 @@ class MediaTest extends TestCase
             ->assertSee($images[0]->getUrl('thumb'))
             ->assertDontSee($images[1]->getUrl('thumb'))
             ->assertSee('loading="lazy"', false);
-        $this->assertSame(1, $loadedMedia);
+        // One query for the first photos, at most one for picked thumbnails
+        $this->assertLessThanOrEqual(2, $loadedMedia);
     }
 
     public function testCaptchaRendersAnImage()

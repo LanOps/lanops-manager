@@ -24,13 +24,12 @@ class GalleryController extends Controller
 
         $event = Event::listed()->where('start', '>=', date("Y-m-d 00:00:00"))->first();
         // Newest first, by the album's event date (or the album's own date if it has no event)
-        // Only the first photo of each album is needed, for its cover
-        $albums = GalleryAlbum::with([
+        // Only the picked cover and the first photo of each album are needed, for its thumbnail
+        $albums = GalleryAlbum::newestFirst()->with([
             'event',
+            'coverMedia',
             'media' => fn ($query) => $query->where('collection_name', 'images')->orderBy('order_column')->limit(1),
-        ])->get()
-            ->sortByDesc(fn ($album) => (string) ($album->event?->start ?? $album->created_at))
-            ->values();
+        ])->get();
         return view('gallery.index')
             ->withAlbums($albums)
             ->withEvent($event);
@@ -54,7 +53,7 @@ class GalleryController extends Controller
             ->url(url('/gallery/' . $album->slug));
 
         // An album with no photos yet has no cover image to share
-        if ($cover = $album->getFirstMedia('images')) {
+        if ($cover = $album->getAlbumCover()) {
             try {
                 seo()->image($cover->getUrl('optimized'));
             } catch (\Exception $e) {

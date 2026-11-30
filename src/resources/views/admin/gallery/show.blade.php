@@ -33,6 +33,7 @@
 								<th>Image</th>
 								<th>Added</th>
 								<th></th>
+								<th></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -43,6 +44,15 @@
 									</td>
 									<td>
 										{{ $image->created_at }}
+									</td>
+									<td width="20%">
+										@if ($cover && $cover->id === $image->id)
+											<span class="badge text-bg-success w-100 py-2"><i class="fa fa-star fa-fw"></i> Thumbnail</span>
+										@else
+											{{ html()->form('POST', url('/admin/gallery/' . $album->slug . '/' . $image->id . '/cover'))->open() }}
+												<button type="submit" class="btn btn-outline-primary btn-sm w-100">Set as thumbnail</button>
+											</form>
+										@endif
 									</td>
 									{{ html()->form('POST', url('/admin/gallery/' . $album->slug . '/' . $image->id))->acceptsFiles()->attribute('onsubmit', 'return ConfirmDelete()')->open() }}
 										@method('DELETE')
@@ -61,6 +71,28 @@
 
 	</div>
 	<div class="col-lg-4">
+
+		<div class="card">
+			<div class="card-header">
+				<i class="fa fa-star fa-fw"></i> Thumbnail
+			</div>
+			<div class="card-body">
+				@if ($cover)
+					<img class="img-fluid img-thumbnail d-block mx-auto mb-2" src="{{ $cover->getUrl('thumb') }}" alt="Album thumbnail" style="max-width: 200px;">
+					@if ($album->isAlbumCover($cover))
+						<p class="small text-muted mb-2">Picked by an admin. Shown on the public gallery.</p>
+						{{ html()->form('POST', url('/admin/gallery/' . $album->slug . '/cover'))->open() }}
+							@method('DELETE')
+							<button type="submit" class="btn btn-outline-secondary btn-sm w-100">Use the first image instead</button>
+						</form>
+					@else
+						<p class="small text-muted mb-0">The first image is used. Pick another with "Set as thumbnail".</p>
+					@endif
+				@else
+					<p class="small text-muted mb-0">No images yet.</p>
+				@endif
+			</div>
+		</div>
 
 		<div class="card">
 			<div class="card-header">

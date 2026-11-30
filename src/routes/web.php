@@ -269,7 +269,9 @@ Route::group(['middleware' => ['admin', 'banned']], function () {
     Route::delete('/admin/gallery/{album}', [Admin\GalleryController::class, 'destroy']);
     Route::post('/admin/gallery/{album}/ingest', [Admin\GalleryController::class, 'ingestImages']);
     Route::post('/admin/gallery/{album}/upload', [Admin\GalleryController::class, 'uploadImage']);
+    Route::delete('/admin/gallery/{album}/cover', [Admin\GalleryController::class, 'resetCover']);
     Route::delete('/admin/gallery/{album}/{image}', [Admin\GalleryController::class, 'destroyImage']);
+    Route::post('/admin/gallery/{album}/{image}/cover', [Admin\GalleryController::class, 'setCover']);
 
     /**
      * Users
