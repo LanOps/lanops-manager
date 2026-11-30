@@ -302,6 +302,14 @@ class Helpers
             }
         }
         $formattedBasket->total = max($formattedBasket->total, 0);
+        // Stripe won't take a card payment below its minimum (30p in GBP), so a
+        // small basket is topped up to it. A free basket stays free.
+        $formattedBasket->card_surcharge = 0;
+        $minimumCharge = (float) config('payments.minimum_charge');
+        if ($formattedBasket->total > 0 && round($formattedBasket->total, 2) < $minimumCharge) {
+            $formattedBasket->card_surcharge = round($minimumCharge - $formattedBasket->total, 2);
+            $formattedBasket->total = $minimumCharge;
+        }
         if (array_key_exists('codes', $basket)) {
             if (array_key_exists('referral', $basket['codes']) && User::isValidReferralCode($basket['codes']['referral'], Auth::user())) {
                 $formattedBasket->referral_code = $basket['codes']['referral'];
