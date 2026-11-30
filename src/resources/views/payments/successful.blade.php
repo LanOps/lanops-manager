@@ -7,7 +7,11 @@
 <div class="container">
 	<div class="page-header">
 		<h1>
-			Thank you for your Payment!
+			@if ($purchase->isFree())
+				Thank you for your Order!
+			@else
+				Thank you for your Payment!
+			@endif
 		</h1> 
 	</div>
 	<div class="row">

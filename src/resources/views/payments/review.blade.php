@@ -29,7 +29,11 @@
 						</label>
 					</div>
 				</div>
-				<button class="btn btn-primary w-100">Continue</button>
+				@if ($paymentGateway === 'free')
+					<button class="btn btn-primary w-100">Get Tickets</button>
+				@else
+					<button class="btn btn-primary w-100">Continue</button>
+				@endif
 			</form>
 		</div>
 		<div class="col-12 col-md-4">

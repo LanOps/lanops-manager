@@ -137,12 +137,25 @@ class Purchase extends Model
     }
 
     /**
+     * Was this a free order that needed no payment
+     * @return boolean
+     */
+    public function isFree()
+    {
+        return strtolower($this->type) == 'free';
+    }
+
+    /**
      * What the customer paid, in pence
      * Purchases from before totals were stored have a total of 0, so add up their tickets instead
      * @return int
      */
     public function getPaidTotalInPence()
     {
+        // Nothing was paid, even when a referral discount covered a priced ticket
+        if ($this->isFree()) {
+            return 0;
+        }
         if ((float) $this->total > 0) {
             return (int) round($this->total * 100);
         }
