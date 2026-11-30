@@ -75,6 +75,7 @@ class EventsController extends Controller
             'seatingPlans.media',
             'seatingPlans.seats.eventParticipant.user',
             'eventParticipants.user',
+            'eventParticipants.ticket',
             'eventParticipants.seat.seatingPlan',
             'information.media',
             'timetables.data',

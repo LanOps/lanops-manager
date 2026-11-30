@@ -419,7 +419,7 @@
 					<tr>
 						<th width="15%"></th>
 						<th>User</th>
-						<th>Name</th>
+						<th>Ticket</th>
 						<th>Seat</th>
 					</tr>
 				</thead>
@@ -438,7 +438,13 @@
 							@endif
 						</td>
 						<td>
-							{{$participant->user->firstname}}
+							@if ($participant->ticket)
+								{{ $participant->ticket->name }}
+							@elseif ($participant->staff)
+								Staff
+							@elseif ($participant->free)
+								Free
+							@endif
 						</td>
 						<td>
 							@if ($participant->seat && $participant->seat->seatingPlan)
