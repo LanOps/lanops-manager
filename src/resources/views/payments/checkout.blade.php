@@ -53,6 +53,17 @@
 					</div>
 				</div>
 			@endif
+			@if ($freeCheckout)
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Nothing to Pay</h3>
+				</div>
+				<div class="card-body">
+					<p>This order is free, so no card details are needed.</p>
+					<a href="/payment/review/free" class="btn btn-primary w-100">Get Tickets</a>
+				</div>
+			</div>
+			@else
 			<div class="card">
 				<div class="card-header">
 					<h3 class="card-title">Payment</h3>
@@ -78,6 +89,7 @@
 					</div>
 				</div>
 			</div>
+			@endif
 		</div>
 	</div>
 </div>

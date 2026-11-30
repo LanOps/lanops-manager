@@ -716,4 +716,57 @@ class PaymentsTest extends TestCase
             ->assertDontSee('A referral discount has been applied')
             ->assertSee(config('app.currency_symbol') . '0.00');
     }
+
+    public function testSmallBasketIsToppedUpToTheCardMinimum()
+    {
+        $user = $this->createUser();
+        $ticket = $this->createEventWithTicket([], ['price' => 0.1]);
+
+        $stripe = $this->fakeStripe()->respond('POST', '/v1/payment_intents', $this->paymentIntent('succeeded', 0.3));
+
+        $this->actingAs($user)->withSession($this->basketFor($ticket) + $this->termsAccepted());
+
+        $this->get('/payment/checkout')
+            ->assertOk()
+            ->assertSee('Card Minimum Surcharge')
+            ->assertSee(config('app.currency_symbol') . '0.20')
+            ->assertSee(config('app.currency_symbol') . '0.30')
+            ->assertSee('Pay by');
+
+        $this->post('/payment/post', $this->cardDetails());
+
+        $this->assertSame(30, $stripe->sent('POST', '/v1/payment_intents')[0]['params']['amount']);
+        $purchase = Purchase::first();
+        $this->assertNotNull($purchase);
+        $this->assertEquals(0.3, $purchase->total);
+        $this->assertSame(30, $purchase->getPaidTotalInPence());
+    }
+
+    public function testReferralLeavingASmallAmountIsToppedUpToTheCardMinimum()
+    {
+        config(['app.refer_a_friend_discount' => 10]);
+        $user = $this->createUser();
+        $this->giveUnclaimedReferral($user);
+        $ticket = $this->createEventWithTicket([], ['price' => 10.05]);
+
+        $this->actingAs($user);
+        $basket = \App\Libraries\Helpers::formatBasket($this->basketWithReferral($ticket)[config('app.basket_name')]);
+
+        $this->assertEquals(10, $basket->referral_discount_total);
+        $this->assertEquals(0.25, $basket->card_surcharge);
+        $this->assertEquals(0.3, $basket->total);
+    }
+
+    public function testBasketAtTheCardMinimumHasNoSurcharge()
+    {
+        $user = $this->createUser();
+        $ticket = $this->createEventWithTicket([], ['price' => 0.3]);
+
+        $this->actingAs($user);
+        $basket = \App\Libraries\Helpers::formatBasket($this->basketFor($ticket)[config('app.basket_name')]);
+
+        $this->assertEquals(0, $basket->card_surcharge);
+        $this->assertEquals(0.3, $basket->total);
+        $this->withSession($this->basketFor($ticket))->get('/payment/checkout')->assertDontSee('Card Minimum Surcharge');
+    }
 }
