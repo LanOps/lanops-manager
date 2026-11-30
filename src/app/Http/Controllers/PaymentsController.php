@@ -435,7 +435,13 @@ class PaymentsController extends Controller
     private function processBasket($basket, $purchaseId)
     {
         $user = Auth::user();
-        if (array_key_exists('tickets', $basket)) {
+        if (!array_key_exists('tickets', $basket)) {
+            return;
+        }
+        // One Discord post per event for the whole order, naming the ticket types,
+        // rather than one post per ticket
+        $newTickets = EventParticipant::withoutDiscordAnnouncements(function () use ($basket, $user, $purchaseId) {
+            $newTickets = [];
             foreach ($basket['tickets'] as $ticketId => $quantity) {
                 $ticket = EventTicket::where('id', $ticketId)->first();
                 for ($i = 1; $i <= $quantity; $i++) {
@@ -449,8 +455,14 @@ class PaymentsController extends Controller
                         'purchase_id'   => $purchaseId,
                     ];
                     EventParticipant::create($participant);
+                    $newTickets[$ticket->event_id][] = $ticket->name;
                 }
             }
+            return $newTickets;
+        });
+        foreach ($newTickets as $eventId => $ticketNames) {
+            // withoutGlobalScopes: same reason as event_id above
+            EventParticipant::announceNewTickets($user, Event::withoutGlobalScopes()->find($eventId), $ticketNames);
         }
     }
 
