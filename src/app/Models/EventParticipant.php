@@ -49,6 +49,92 @@ class EventParticipant extends Model implements HasMedia
         'purchase_id',
     ];
 
+    /**
+     * While true, new tickets do not post to Discord on their own. Use
+     * withoutDiscordAnnouncements() rather than setting it directly.
+     */
+    protected static bool $holdDiscordAnnouncements = false;
+
+    /**
+     * Create tickets without each one posting to Discord, so the caller can
+     * announce them together with announceNewTickets().
+     */
+    public static function withoutDiscordAnnouncements(callable $callback)
+    {
+        $previous = static::$holdDiscordAnnouncements;
+        static::$holdDiscordAnnouncements = true;
+        try {
+            return $callback();
+        } finally {
+            static::$holdDiscordAnnouncements = $previous;
+        }
+    }
+
+    /**
+     * Send the Discord bot one "New Attendee" post for a user's new tickets to
+     * an event, naming the ticket types (e.g. "2x Weekend, Day Pass").
+     *
+     * @param  array<int, string|null> $ticketTypeNames one entry per ticket
+     */
+    public static function announceNewTickets(?User $user, ?Event $event, array $ticketTypeNames): void
+    {
+        if (config('app.discord_bot_url') == '' || !$user || !$event || !$event->discord_link_enabled) {
+            return;
+        }
+        WebhookCall::create()
+            ->url(config('app.discord_bot_url') . '/participants/new')
+            ->payload([
+                'username' => $user->username,
+                'discord_id' => $user->discord_id,
+                'channel_id' => $event->discord_channel_id,
+                'role_id' => $event->discord_role_id,
+                'ticket_name' => static::summariseTicketTypes($ticketTypeNames),
+            ])
+            ->useSecret(config('app.discord_bot_secret'))
+            ->dispatch();
+    }
+
+    /**
+     * "Weekend" for one ticket, "2x Weekend, Day Pass" for several.
+     * Unnamed entries are left out; an empty string means nothing to show.
+     *
+     * @param  array<int, string|null> $ticketTypeNames
+     */
+    public static function summariseTicketTypes(array $ticketTypeNames): string
+    {
+        $counts = [];
+        foreach ($ticketTypeNames as $name) {
+            $name = trim((string) $name);
+            if ($name === '') {
+                continue;
+            }
+            $counts[$name] = ($counts[$name] ?? 0) + 1;
+        }
+        $parts = [];
+        foreach ($counts as $name => $count) {
+            $parts[] = $count > 1 ? $count . 'x ' . $name : $name;
+        }
+        return implode(', ', $parts);
+    }
+
+    /**
+     * What kind of ticket this is: the ticket type's name, or Staff / Free for
+     * tickets added by an admin (same labels as the event page attendees list).
+     */
+    public function getTicketTypeName(): ?string
+    {
+        if ($this->ticket) {
+            return $this->ticket->name;
+        }
+        if ($this->staff) {
+            return 'Staff';
+        }
+        if ($this->free) {
+            return 'Free';
+        }
+        return null;
+    }
+
     public static function boot()
     {
         parent::boot();
@@ -61,19 +147,11 @@ class EventParticipant extends Model implements HasMedia
             if (!$model->generateQRCode()) {
                 return false;
             }
-            // Send Webhook to Discord Bot
-            if (config('app.discord_bot_url') != '' && $model->event->discord_link_enabled) {
-                WebhookCall::create()
-                    ->url(config('app.discord_bot_url') . '/participants/new')
-                    ->payload([
-                        'username' => ($model->user->username),
-                        'discord_id' => $model->user->discord_id,
-                        'channel_id' => $model->event->discord_channel_id,
-                        'role_id' => $model->event->discord_role_id
-                    ])
-                    ->useSecret(config('app.discord_bot_secret'))
-                    ->dispatch();
-            };
+            // Tell the Discord bot. A purchase announces its whole basket in one
+            // go once every ticket exists (see announceNewTickets), so skip it here.
+            if (!static::$holdDiscordAnnouncements) {
+                static::announceNewTickets($model->user, $model->event, [$model->getTicketTypeName()]);
+            }
             return true;
         });
         self::updated(function ($model) {
