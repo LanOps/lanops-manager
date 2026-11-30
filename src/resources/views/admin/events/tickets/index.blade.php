@@ -146,6 +146,20 @@
 							</tr>
 						@endforeach
 					</tbody>
+					<tfoot>
+						<tr class="fw-semibold">
+							<td class="text-nowrap">Free Tickets</td>
+							<td colspan="3"></td>
+							<td>{{ $freeTickets }}</td>
+							<td colspan="4"></td>
+						</tr>
+						<tr class="fw-semibold">
+							<td class="text-nowrap">Staff Tickets</td>
+							<td colspan="3"></td>
+							<td>{{ $staffTickets }}</td>
+							<td colspan="4"></td>
+						</tr>
+					</tfoot>
 				</table>
 			</div>
 		</div>
