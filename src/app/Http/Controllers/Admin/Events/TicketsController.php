@@ -24,7 +24,9 @@ class TicketsController extends Controller
     {
         return view('admin.events.tickets.index')
             ->withEvent($event)
-            ->withUsers(User::all());
+            ->withUsers(User::all())
+            ->withFreeTickets($event->eventParticipants()->where('free', true)->count())
+            ->withStaffTickets($event->eventParticipants()->where('staff', true)->count());
     }
 
     /**
