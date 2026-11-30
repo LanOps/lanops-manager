@@ -140,10 +140,18 @@ class GalleryController extends Controller
      */
     public function uploadImage(GalleryAlbum $album, Request $request)
     {
+        // A missing images key means nothing was chosen, or every file was
+        // dropped by PHP (e.g. bigger than upload_max_filesize)
         $rules = [
-            'images.*'  => 'image|mimes:jpeg,png,gif,webp',
+            'images'    => 'required|array',
+            'images.*'  => 'required|file|image|mimes:jpeg,png,gif,webp',
         ];
         $messages = [
+            'images.required' => 'Choose at least one image to upload',
+            'images.array'    => 'Choose at least one image to upload',
+            'images.*.required' => 'An image did not upload, it may be too large (max ' . ini_get('upload_max_filesize') . ')',
+            'images.*.file'     => 'An image did not upload, it may be too large (max ' . ini_get('upload_max_filesize') . ')',
+            'images.*.uploaded' => 'An image did not upload, it may be too large (max ' . ini_get('upload_max_filesize') . ')',
             'images.*.image' => 'Gallery Image must be of Image type',
             'images.*.mimes' => 'Gallery Image must be a JPEG, PNG, GIF or WebP',
         ];

@@ -69,9 +69,18 @@
 			<div class="card-body">
 				{{ html()->form('POST', url('/admin/gallery/' . $album->slug . '/upload'))->acceptsFiles()->open() }}
 					{{ csrf_field() }}
+					@if ($errors->has('images') || $errors->has('images.*'))
+						<div class="alert alert-danger">
+							<ul class="mb-0">
+								@foreach (array_unique(array_merge($errors->get('images'), \Illuminate\Support\Arr::flatten($errors->get('images.*')))) as $error)
+									<li>{{ $error }}</li>
+								@endforeach
+							</ul>
+						</div>
+					@endif
 					<div class="mb-3">
 						{{ html()->label('Select Images', 'images') }}
-						{{ html()->file('images[]')->id('images')->class('form-control')->multiple() }}
+						{{ html()->file('images[]')->id('images')->class('form-control')->multiple()->accept('image/jpeg,image/png,image/gif,image/webp')->required() }}
 					</div>
 					<button type="submit" class="btn btn-primary w-100">Upload</button>
 				</form>
