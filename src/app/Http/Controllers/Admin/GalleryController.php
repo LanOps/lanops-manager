@@ -25,7 +25,16 @@ class GalleryController extends Controller
     public function index()
     {
         return view('admin.gallery.index')
-            ->withAlbums(GalleryAlbum::paginate(20))
+            ->withAlbums(
+                GalleryAlbum::newestFirst()
+                    ->with([
+                        'event' => fn ($query) => $query->withoutGlobalScopes(),
+                        'coverMedia',
+                        'media' => fn ($query) => $query->where('collection_name', 'images')->orderBy('order_column')->limit(1),
+                    ])
+                    ->withCount(['media as images_count' => fn ($query) => $query->where('collection_name', 'images')])
+                    ->paginate(20)
+            )
         ;
     }
     
@@ -38,6 +47,7 @@ class GalleryController extends Controller
         return view('admin.gallery.show')
             ->withAlbum($album)
             ->withImages($album->getMedia('images'))
+            ->withCover($album->getAlbumCover())
         ;
     }
     
@@ -177,13 +187,48 @@ class GalleryController extends Controller
         if ($image->model_type !== $album->getMorphClass() || $image->model_id != $album->id) {
             abort(404);
         }
+        $wasCover = $album->isAlbumCover($image);
         if (!$image->delete()) {
             Session::flash('alert-danger', 'Cannot delete Image!');
             return Redirect::back();
         }
 
+        if ($wasCover) {
+            $album->setAlbumCover(null);
+        }
+
         Session::flash('alert-success', 'Successfully deleted Image!');
         return Redirect::back();
+    }
+
+    /**
+     * Use an image as the album's thumbnail on the public gallery
+     * @param  GalleryAlbum     $album
+     * @param  Media            $image
+     * @return Redirect
+     */
+    public function setCover(GalleryAlbum $album, Media $image)
+    {
+        if (!$album->ownsImage($image)) {
+            abort(404);
+        }
+        $album->setAlbumCover($image->id);
+
+        Session::flash('alert-success', 'Thumbnail updated!');
+        return Redirect::to('admin/gallery/' . $album->slug);
+    }
+
+    /**
+     * Go back to using the album's first image as its thumbnail
+     * @param  GalleryAlbum     $album
+     * @return Redirect
+     */
+    public function resetCover(GalleryAlbum $album)
+    {
+        $album->setAlbumCover(null);
+
+        Session::flash('alert-success', 'Thumbnail reset to the first image!');
+        return Redirect::to('admin/gallery/' . $album->slug);
     }
 
     /**

@@ -59,6 +59,33 @@ class GalleryAlbum extends Model implements HasMedia
     }
 
     /**
+     * The photo an admin picked as the album's thumbnail, if any
+     */
+    public function coverMedia()
+    {
+        return $this->belongsTo(Media::class, 'album_cover_id');
+    }
+
+    /*
+    * Scopes
+    */
+
+    /**
+     * Newest first, by the start of the album's event, or the album's own
+     * created date when it has no event (event_id 0). Done in SQL so it also
+     * works with pagination, and sees draft/private events for everyone.
+     */
+    public function scopeNewestFirst(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw(
+                'COALESCE((SELECT events.start FROM events WHERE events.id = gallery_albums.event_id), '
+                . 'gallery_albums.created_at) DESC'
+            )
+            ->orderByDesc('gallery_albums.id');
+    }
+
+    /**
      * Return the sluggable configuration array for this model.
      *
      * @return array
@@ -84,7 +111,7 @@ class GalleryAlbum extends Model implements HasMedia
 
     /**
      * Set Album Cover
-     * @param $imageId
+     * @param int|null $imageId null goes back to the first photo
      */
     public function setAlbumCover($imageId)
     {
@@ -93,12 +120,44 @@ class GalleryAlbum extends Model implements HasMedia
     }
 
     /**
+     * Whether this media item is one of this album's photos
+     */
+    public function ownsImage(?Media $image): bool
+    {
+        return $image
+            && $image->model_type === $this->getMorphClass()
+            && $image->model_id == $this->id
+            && $image->collection_name === 'images';
+    }
+
+    /**
+     * The photo used as the album's thumbnail: the one an admin picked,
+     * otherwise the first photo in the album
+     * @return Media|null
+     */
+    public function getAlbumCover()
+    {
+        if ($this->album_cover_id && $this->ownsImage($this->coverMedia)) {
+            return $this->coverMedia;
+        }
+        return $this->getFirstMedia('images');
+    }
+
+    /**
+     * Whether an admin picked this photo as the thumbnail
+     */
+    public function isAlbumCover(Media $image): bool
+    {
+        return $this->album_cover_id && $this->album_cover_id == $image->id;
+    }
+
+    /**
      * Get Album Cover Path
      * @return string|null
      */
     public function getAlbumCoverImageUrl()
     {
-        return $this->getFirstMedia('images')?->getUrl('thumb');
+        return $this->getAlbumCover()?->getUrl('thumb');
     }
 
     public function registerMediaConversions(?Media $media = null): void
