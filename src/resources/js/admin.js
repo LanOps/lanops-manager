@@ -4,9 +4,11 @@ import '@fortawesome/fontawesome-free/css/all.css';
 import { initAdminCharts } from './admin-charts';
 import { initAdminEditors } from './admin-editor';
 import { initCopyButtons } from './admin-copy';
+import { initGalleryBulkUpload } from './admin-gallery-upload';
 import { initTimetableGrid } from './admin-timetable';
 
 initAdminCharts();
 initAdminEditors();
 initCopyButtons();
+initGalleryBulkUpload();
 initTimetableGrid();

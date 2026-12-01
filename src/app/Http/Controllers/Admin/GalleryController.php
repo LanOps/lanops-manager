@@ -177,6 +177,39 @@ class GalleryController extends Controller
     }
 
     /**
+     * Upload a single image to a gallery album, for the browser-side bulk
+     * uploader. One request per file keeps big albums clear of post_max_size
+     * and max_file_uploads, and a bad file only fails itself.
+     *
+     * @param  GalleryAlbum $album
+     * @param  Request      $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function uploadFile(GalleryAlbum $album, Request $request)
+    {
+        $rules = [
+            'image' => 'required|file|image|mimes:jpeg,png,gif,webp|max:20480',
+        ];
+        $messages = [
+            'image.required'    => 'Choose an image to upload',
+            'image.file'        => 'The image did not upload, it may be too large',
+            'image.uploaded'    => 'The image did not upload, it may be too large',
+            'image.image'       => 'Gallery Image must be of Image type',
+            'image.mimes'       => 'Gallery Image must be a JPEG, PNG, GIF or WebP',
+            'image.max'         => 'Gallery Image must be no larger than 20 MB',
+        ];
+        $this->validate($request, $rules, $messages);
+
+        $media = $album->addMediaFromRequest('image')
+            ->toMediaCollection('images');
+
+        return response()->json([
+            'id'        => $media->id,
+            'file_name' => $media->file_name,
+        ], 201);
+    }
+
+    /**
      * Delete Image from Gallery
      * @param  GalleryAlbum     $album
      * @param  Media            $image
