@@ -99,7 +99,11 @@
 				<i class="fa fa-upload fa-fw"></i> Add Images
 			</div>
 			<div class="card-body">
-				{{ html()->form('POST', url('/admin/gallery/' . $album->slug . '/upload'))->acceptsFiles()->open() }}
+				{{ html()->form('POST', url('/admin/gallery/' . $album->slug . '/upload'))->acceptsFiles()
+					->attribute('id', 'gallery-upload-form')
+					->attribute('data-gallery-upload', '1')
+					->attribute('data-gallery-upload-url', url('/admin/gallery/' . $album->slug . '/file'))
+					->open() }}
 					{{ csrf_field() }}
 					@if ($errors->has('images') || $errors->has('images.*'))
 						<div class="alert alert-danger">
@@ -110,9 +114,21 @@
 							</ul>
 						</div>
 					@endif
+					<div class="d-none mb-3" data-upload-progress>
+						<div class="progress" style="height: 1rem;">
+							<div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-upload-bar></div>
+						</div>
+						<p class="small text-muted mt-2 mb-0" data-upload-status></p>
+						<ul class="small text-danger mt-2 mb-0" data-upload-failures></ul>
+						<div class="mt-2 d-none" data-upload-actions>
+							<button type="button" class="btn btn-sm btn-outline-secondary d-none" data-upload-retry>Retry failed</button>
+							<button type="button" class="btn btn-sm btn-outline-primary d-none" data-upload-reload>Reload to see uploaded images</button>
+						</div>
+					</div>
 					<div class="mb-3">
 						{{ html()->label('Select Images', 'images') }}
 						{{ html()->file('images[]')->id('images')->class('form-control')->multiple()->accept('image/jpeg,image/png,image/gif,image/webp')->required() }}
+						<p class="small text-muted mt-2 mb-0">You can select hundreds of images — they are uploaded one at a time, so large albums are fine.</p>
 					</div>
 					<button type="submit" class="btn btn-primary w-100">Upload</button>
 				</form>
