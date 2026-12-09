@@ -13,7 +13,7 @@ Built with Vodka and Hatred ontop of Laravel. Full Docker stack included.
 ## Stack
 
 - Laravel 13 on PHP 8.5 (PHP-FPM), MariaDB 12
-- Bootstrap 5.3 with light and dark mode, built with Vite 8 on Node 24
+- Bootstrap 5.3 with light and dark mode, built with Vite 8 on Node 26
 - Stripe for card payments (PaymentIntents, including 3D Secure)
 - Steam and email/password login, optional Discord account linking
 - Sentry for error reporting

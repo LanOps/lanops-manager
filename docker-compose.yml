@@ -50,7 +50,7 @@ services:
       - php
 
   npm:
-    image: node:24
+    image: node:26
     entrypoint: [ "npm" ]
     working_dir: /app
     command: [ "-v" ]
