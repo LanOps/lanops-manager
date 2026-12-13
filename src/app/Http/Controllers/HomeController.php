@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\NewsArticle;
+use App\Models\Poll;
 
 class HomeController extends Controller
 {
@@ -41,6 +42,20 @@ class HomeController extends Controller
             ->orderBy('start')
             ->get();
 
+        // Polls open for voting get a bar above the hero so visitors notice them.
+        // Published only (admins see drafts elsewhere), and not tied to an event visitors can't see (draft or private)
+        $openPolls = Poll::with('options.votes')
+            ->open()
+            ->where('polls.status', 'PUBLISHED')
+            ->where(function ($query) {
+                $query->whereNull('event_id')
+                    ->orWhereHas('event', fn ($event) => $event->listed()->where('events.status', 'PUBLISHED'));
+            })
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->limit(3)
+            ->get();
+
         $seoTitle       = config('app.tagline');
         $seoDescription = config('app.seo_description');
 
@@ -62,6 +77,7 @@ class HomeController extends Controller
             ->withNextEvent(\App\Libraries\Helpers::getNextEvent())
             ->withNextEvents($nextEvents)
             ->withLiveEvents($liveEvents)
+            ->withOpenPolls($openPolls)
             ->withNewsArticles(NewsArticle::limit(4)->orderBy('created_at', 'desc')->get())
             // Only upcoming events (not started yet) are shown in the calendar
             ->withEvents(Event::listed()->where('start', '>', \Carbon\Carbon::now())->orderBy('created_at', 'DESC')->get())

@@ -6,6 +6,8 @@
     $headings = \App\Models\Event::getNextEventHeadings();
 @endphp
 
+@if ($liveEvents->isNotEmpty() || $openPolls->isNotEmpty())
+<div class="home-bars">
 {{-- On now: live events have left the Next slots, so they get a bar of their own at the top --}}
 @foreach ($liveEvents as $liveEvent)
     <div class="live-event-bar">
@@ -22,6 +24,27 @@
         </div>
     </div>
 @endforeach
+
+{{-- Open polls: a bar each so people notice there is something to vote on --}}
+@foreach ($openPolls as $openPoll)
+    @php $pollVotes = $openPoll->getTotalVotes(); @endphp
+    <div class="live-event-bar poll-bar">
+        <div class="container live-event-bar-inner">
+            <span class="live-event-bar-badge">Poll Open</span>
+            <span class="live-event-bar-name">
+                <a href="/polls/{{ $openPoll->slug }}">{{ $openPoll->name }}</a>
+                <span class="live-event-bar-until">
+                    {{ $pollVotes }} {{ Str::plural('vote', $pollVotes) }} so far{{ $openPoll->getScheduledEnd() ? ', closes ' . date('jS F', strtotime($openPoll->getScheduledEnd())) : '' }}
+                </span>
+            </span>
+            <span class="live-event-bar-links">
+                <a href="/polls/{{ $openPoll->slug }}" class="btn btn-sm btn-orange">Vote now</a>
+            </span>
+        </div>
+    </div>
+@endforeach
+</div>
+@endif
 
 {{-- Hero --}}
 <div id="hero-section" class="hero-section">
