@@ -39,9 +39,24 @@ class PollsController extends Controller
      */
     public function show(Poll $poll)
     {
+        $poll->load('options.user', 'options.votes.user');
         $poll->sortOptions();
+
+        // One row per voter, newest vote first, listing every option they picked.
+        $voters = $poll->options
+            ->flatMap(fn ($option) => $option->votes->map(fn ($vote) => ['vote' => $vote, 'option' => $option]))
+            ->groupBy(fn ($row) => $row['vote']->user_id)
+            ->map(fn ($rows) => [
+                'user'    => $rows->first()['vote']->user,
+                'options' => $rows->sortByDesc(fn ($row) => $row['vote']->created_at)->pluck('option'),
+                'voted'   => $rows->max(fn ($row) => $row['vote']->created_at),
+            ])
+            ->sortByDesc('voted')
+            ->values();
+
         return view('admin.polls.show')
-            ->withPoll($poll);
+            ->withPoll($poll)
+            ->withVoters($voters);
     }
 
     public function update(Poll $poll, Request $request)

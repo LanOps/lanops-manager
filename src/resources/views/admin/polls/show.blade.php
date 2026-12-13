@@ -24,52 +24,113 @@
 </div>
 
 <div class="row">
-	<div class="col-12 col-sm-8">
-		<div class="card">
-			<div class="card-header">
-				<i class="fa fa-users fa-fw"></i> Options
+	<div class="col-12 col-lg-8">
+		@php
+			$totalVotes = $poll->getTotalVotes();
+		@endphp
+		<div class="card mb-3">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<span><i class="fa fa-list fa-fw"></i> Results</span>
+				<small class="text-body-secondary">
+					{{ $totalVotes }} {{ Str::plural('vote', $totalVotes) }} from {{ $voters->count() }} {{ Str::plural('person', $voters->count()) }}
+				</small>
 			</div>
 			<div class="card-body">
-				<table width="100%" class="table table-striped table-hover" id="dataTables-example">
-					<thead>
-						<tr>
-							<th>Name</th>
-							<th>Votes</th>
-							<th>Percentage %</th>
-							<th>Added By</th>
-						</tr>
-					</thead>
-					<tbody>
-						@if (!$poll->options->isEmpty())
+				<div class="table-responsive">
+					<table class="table table-striped table-hover align-middle mb-0 poll-results">
+						<thead>
+							<tr>
+								<th>Option</th>
+								<th class="text-end">Votes</th>
+								<th style="width: 35%;">Share</th>
+								<th class="text-nowrap d-none d-md-table-cell">Added By</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
 							@foreach ($poll->options->reverse() as $option)
-								<tr class="table-row odd gradeX">
-									<td width="30%">{{ $option->name }}</td>
-									<td width="5%">{{ $option->getTotalVotes() }}</td>
-									<td width="40%">
-										<div class="progress" style="height: 20px;">
-											<div class="progress-bar" role="progressbar" aria-valuenow="{{ $option->getPercentage() }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ $option->getPercentage() }}%;">
-												{{ $option->getPercentage() }}%
+								@php
+									$votes = $option->getTotalVotes();
+									$percent = $totalVotes > 0 ? round($votes / $totalVotes * 100) : 0;
+								@endphp
+								<tr>
+									<td class="text-break" style="min-width: 9rem;">
+										{{ $option->name }}
+									</td>
+									<td class="text-end fw-semibold">{{ $votes }}</td>
+									<td>
+										<div class="d-flex align-items-center gap-2">
+											<div class="progress flex-grow-1 d-none d-sm-flex" style="height: 10px;" role="progressbar" aria-label="{{ $option->name }} share" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
+												<div class="progress-bar" style="width: {{ $percent }}%;"></div>
 											</div>
+											<span class="small text-body-secondary text-end" style="min-width: 3em;">{{ $percent }}%</span>
 										</div>
 									</td>
-									<td width="25%"><small>{{ $option->user->username }}</small></td>
-									<td>
-										@if ($option->getTotalVotes() <= 0)
+									<td class="d-none d-md-table-cell"><small>{{ $option->user?->username ?? 'Deleted user' }}</small></td>
+									<td class="text-end">
+										@if ($votes <= 0)
 											{{ html()->form('POST', url('/admin/polls/' . $poll->slug . '/options/' . $option->id))->attribute('onsubmit', 'return ConfirmDelete()')->open() }}
 												@method('DELETE')
-												<button type="submit" class="btn btn-danger btn-sm w-100">Delete</button>
+												<button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
 											</form>
 										@endif
 									</td>
 								</tr>
 							@endforeach
-						@endif
-					</tbody>
-				</table>
-			</div>  
+							@if ($poll->options->isEmpty())
+								<tr><td colspan="5" class="text-body-secondary">No options yet.</td></tr>
+							@endif
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		<div class="card mb-3">
+			<div class="card-header">
+				<i class="fa fa-users fa-fw"></i> Who Voted
+			</div>
+			<div class="card-body">
+				@if ($voters->isEmpty())
+					<p class="text-body-secondary mb-0">Nobody has voted yet.</p>
+				@else
+					<div class="table-responsive">
+						<table class="table table-striped table-hover align-middle mb-0 poll-voters">
+							<thead>
+								<tr>
+									<th>Voter</th>
+									<th>Voted For</th>
+									<th>When</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach ($voters as $voter)
+									<tr>
+										<td>
+											@if ($voter['user'])
+												<a href="/admin/users/{{ $voter['user']->id }}">{{ $voter['user']->username }}</a>
+												@if (trim($voter['user']->firstname . ' ' . $voter['user']->surname) !== '')
+													<br><small class="text-body-secondary">{{ $voter['user']->firstname }} {{ $voter['user']->surname }}</small>
+												@endif
+											@else
+												<span class="text-body-secondary">Deleted user</span>
+											@endif
+										</td>
+										<td class="text-break" style="min-width: 9rem;">
+											@foreach ($voter['options'] as $option)
+												<div>{{ $option->name }}</div>
+											@endforeach
+										</td>
+										<td class="text-nowrap"><small>{{ $voter['voted']?->format('j M Y, H:i') }}</small></td>
+									</tr>
+								@endforeach
+							</tbody>
+						</table>
+					</div>
+				@endif
+			</div>
 		</div>
 	</div>
-	<div class="col-12 col-sm-4">
+	<div class="col-12 col-lg-4">
 		
 		<div class="card">
 			<div class="card-header">
