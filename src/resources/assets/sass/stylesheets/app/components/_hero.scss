@@ -255,11 +255,27 @@
     background: #111;
     color: #fff;
     border-bottom: 3px solid $color_primary;
-    // The fixed header covers the top of the page (the hero sits under it too), so leave room for it
-    padding: 32px 0 10px;
+    padding: 10px 0;
+}
 
-    @media (max-width: 767px) {
-        padding-top: 38px;
+/**
+ * Wraps the On Now and Poll Open bars. The fixed header covers the top of the page (the hero sits under it too),
+ * so the first bar leaves room for it.
+ */
+.home-bars {
+    background: #111;
+
+    > :first-child {
+        padding-top: 32px;
+
+        @media (max-width: 767px) {
+            padding-top: 38px;
+        }
+    }
+
+    // Only the last bar keeps the orange rule; bars above it get a faint divider
+    > :not(:last-child) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 }
 
