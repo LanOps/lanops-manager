@@ -18,7 +18,7 @@
                 <span class="live-event-bar-until">until {{ date('jS F', strtotime($liveEvent->end)) }}</span>
             </span>
             <span class="live-event-bar-links">
-                <a href="/events/{{ $liveEvent->slug }}#timetable" class="btn btn-sm btn-outline-light">Timetable</a>
+                <a href="/events/{{ $liveEvent->slug }}#timetable" class="btn btn-sm btn-outline-secondary">Timetable</a>
                 <a href="/events/{{ $liveEvent->slug }}" class="btn btn-sm btn-orange">View event</a>
             </span>
         </div>

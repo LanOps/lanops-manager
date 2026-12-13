@@ -249,11 +249,11 @@
 
 /**
  * "On Now" bar above the hero, for events that have started (they leave the Next slots)
- * Dark in both colour modes so it reads as part of the hero.
+ * Follows the colour mode like the header: light grey in light mode, near-black in dark mode.
  */
 .live-event-bar {
-    background: #111;
-    color: #fff;
+    background: var(--lanops-bar-bg);
+    color: var(--lanops-bar-color);
     border-bottom: 3px solid $color_primary;
     padding: 10px 0;
 }
@@ -263,7 +263,7 @@
  * so the first bar leaves room for it.
  */
 .home-bars {
-    background: #111;
+    background: var(--lanops-bar-bg);
 
     > :first-child {
         padding-top: 32px;
@@ -275,7 +275,7 @@
 
     // Only the last bar keeps the orange rule; bars above it get a faint divider
     > :not(:last-child) {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid var(--lanops-bar-divider);
     }
 }
 
@@ -323,7 +323,7 @@
     font-weight: $font-bold;
 
     a {
-        color: #fff;
+        color: var(--lanops-bar-color);
         text-decoration: none;
 
         &:hover,
@@ -336,7 +336,7 @@
 .live-event-bar-until {
     font-size: 14px;
     font-weight: normal;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--lanops-bar-muted);
     margin-left: 6px;
 }
 
