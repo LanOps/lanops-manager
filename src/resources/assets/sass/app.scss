@@ -22,6 +22,11 @@ $paragraph-margin-bottom: 10px;
 	--lanops-highlight: #fdf3e6;
 	--lanops-muted: #999;
 	--lanops-muted-strong: #666;
+	// Home page On Now / Poll Open bars
+	--lanops-bar-bg: #f5f5f5;
+	--lanops-bar-color: #{$lanops-charcoal};
+	--lanops-bar-muted: #666;
+	--lanops-bar-divider: #e2e2e2;
 }
 
 [data-bs-theme='dark'] {
@@ -34,6 +39,10 @@ $paragraph-margin-bottom: 10px;
 	--lanops-highlight: #3b2f1d;
 	--lanops-muted: #8f979e;
 	--lanops-muted-strong: #b0b7be;
+	--lanops-bar-bg: #111;
+	--lanops-bar-color: #fff;
+	--lanops-bar-muted: rgba(255, 255, 255, 0.7);
+	--lanops-bar-divider: rgba(255, 255, 255, 0.12);
 }
 
 // logo_header.png is logo_main.png cropped to the artwork and pre-scaled to 3x, so
