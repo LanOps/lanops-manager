@@ -81,26 +81,6 @@ class PollOption extends Model
         return true;
     }
 
-    /**
-     * The option's link when its name is a web address, else null.
-     */
-    public function getUrl(): ?string
-    {
-        $name = trim($this->name);
-        return preg_match('#^https?://\S+$#i', $name) ? $name : null;
-    }
-
-    /**
-     * The name without "https://", "www." or a trailing slash when it is a link.
-     */
-    public function getShortName(): string
-    {
-        if (!$url = $this->getUrl()) {
-            return $this->name;
-        }
-        return rtrim(preg_replace('#^https?://(www\.)?#i', '', $url), '/');
-    }
-
     public function getPercentage()
     {
         if ($this->poll->getTotalVotes() == 0) {

@@ -57,7 +57,8 @@ class AdminPollVotersTest extends TestCase
             ->assertOk()
             ->assertSee('4 votes from 3 people')
             ->assertSee('50%')
-            ->assertSee('href="https://www.mind.org.uk/"', false)
+            ->assertSee('https://www.mind.org.uk/')
+            ->assertDontSee('href="https://www.mind.org.uk/"', false)
             ->assertSeeInOrder(['Who Voted', 'AliceVoter', 'Alice Smith'])
             ->assertSee('BobVoter')
             ->assertSee('CarolVoter')
@@ -65,7 +66,7 @@ class AdminPollVotersTest extends TestCase
 
         $this->assertStringNotContainsString('33.333', $html);
         // Alice voted for both options, listed on her one row.
-        $this->assertMatchesRegularExpression('#AliceVoter.*?mind\.org\.uk</div>.*?Something else</div>#s', $html);
+        $this->assertMatchesRegularExpression('#AliceVoter.*?mind\.org\.uk/</div>.*?Something else</div>#s', $html);
     }
 
     public function testPercentagesAreWholeNumbers()
@@ -96,16 +97,5 @@ class AdminPollVotersTest extends TestCase
             ->assertOk()
             ->assertSee('Nobody has voted yet.')
             ->assertSee('0 votes from 0 people');
-    }
-
-    public function testShortNameStripsSchemeAndSlash()
-    {
-        $option = new PollOption();
-        $option->name = 'https://www.samaritans.org/';
-        $this->assertSame('samaritans.org', $option->getShortName());
-
-        $option->name = 'Plain name';
-        $this->assertNull($option->getUrl());
-        $this->assertSame('Plain name', $option->getShortName());
     }
 }

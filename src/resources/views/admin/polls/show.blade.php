@@ -55,11 +55,7 @@
 								@endphp
 								<tr>
 									<td class="text-break" style="min-width: 9rem;">
-										@if ($option->getUrl())
-											<a href="{{ $option->getUrl() }}" target="_blank" rel="noopener noreferrer">{{ $option->getShortName() }}</a>
-										@else
-											{{ $option->name }}
-										@endif
+										{{ $option->name }}
 									</td>
 									<td class="text-end fw-semibold">{{ $votes }}</td>
 									<td>
@@ -121,7 +117,7 @@
 										</td>
 										<td class="text-break" style="min-width: 9rem;">
 											@foreach ($voter['options'] as $option)
-												<div>{{ $option->getShortName() }}</div>
+												<div>{{ $option->name }}</div>
 											@endforeach
 										</td>
 										<td class="text-nowrap"><small>{{ $voter['voted']?->format('j M Y, H:i') }}</small></td>
