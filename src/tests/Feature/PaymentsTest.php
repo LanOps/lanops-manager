@@ -466,7 +466,7 @@ class PaymentsTest extends TestCase
             'status'         => 'Success',
             'basket'         => $this->basketFor($ticket)[config('app.basket_name')],
         ]);
-        // Without events: the QR image is added by hand below, so imagick isn't needed
+        // Without events: the QR image is added by hand below, so no image extension is needed
         [$ready, $waiting] = EventParticipant::withoutEvents(fn () => [
             EventParticipant::create(['user_id' => $user->id, 'event_id' => $ticket->event_id, 'ticket_id' => $ticket->id, 'purchase_id' => $purchase->id]),
             EventParticipant::create(['user_id' => $user->id, 'event_id' => $ticket->event_id, 'ticket_id' => $ticket->id, 'purchase_id' => $purchase->id]),

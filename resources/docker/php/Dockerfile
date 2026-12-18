@@ -31,16 +31,12 @@ RUN apt-get update && apt-get install -y \
         libzip-dev \
         libxml2-dev \
         libonig-dev \
-        libmagickwand-dev \
         cron \
     && rm -rf /var/lib/apt/lists/*
 
 RUN docker-php-ext-configure gd --enable-gd --with-freetype --with-jpeg
 
 RUN docker-php-ext-install mysqli pdo_mysql gd bcmath intl zip xml mbstring exif
-
-# imagick is needed by simplesoftwareio/simple-qrcode 2+ for PNG ticket QR codes
-RUN pecl install imagick-3.8.1 && docker-php-ext-enable imagick
 
 COPY src/ /var/www/html
 COPY --from=composer-builder /app/vendor /var/www/html/vendor
@@ -53,7 +49,6 @@ WORKDIR /var/www/html
 COPY resources/docker/php/entrypoint-php.sh /entrypoint-php.sh
 COPY resources/docker/php/entrypoint-artisan.sh /entrypoint-artisan.sh
 COPY resources/docker/php/entrypoint-cron.sh /entrypoint-cron.sh
-
 
 COPY resources/docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY resources/docker/php/php-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-lanops.conf
