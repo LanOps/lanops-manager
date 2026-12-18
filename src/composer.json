@@ -24,7 +24,7 @@
         "socialiteproviders/steam": "^4.4",
         "spatie/laravel-html": "^3.13",
         "bacon/bacon-qr-code": "^3.1",
-        "stripe/stripe-php": "^23.0"
+        "stripe/stripe-php": "^24.0"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",

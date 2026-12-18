@@ -195,10 +195,10 @@ class PaymentsController extends Controller
             ]);
         } catch (CardException $e) {
             // Declined: Stripe answers with an error rather than a failed PaymentIntent
-            Session::flash('alert-danger', 'Payment was UNSUCCESSFUL! - Please try again. ' . $e->getMessage());
+            Session::flash('alert-danger', 'Payment was UNSUCCESSFUL! - Please try again. ' . $this->stripeErrorMessage($e));
             return Redirect::to('/payment/failed');
         } catch (ApiErrorException $e) {
-            Session::flash('alert-danger', $e->getMessage());
+            Session::flash('alert-danger', $this->stripeErrorMessage($e));
             return Redirect::back();
         }
 
@@ -553,5 +553,14 @@ class PaymentsController extends Controller
 
         Session::flash('alert-success', 'Referral Code applied');
         return Redirect::back();
+    }
+
+    /**
+     * Stripe's own error text for the visitor. stripe-php 24 puts "[req_xxx] "
+     * in front of getMessage(), which is only useful in logs.
+     */
+    private function stripeErrorMessage(ApiErrorException $e): string
+    {
+        return $e->getError()?->message ?? $e->getMessage();
     }
 }
