@@ -3,9 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Support\Facades\Auth;
-use BaconQrCode\Renderer\Image\ImagickImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Writer;
 use Illuminate\Support\Str;
 
@@ -329,7 +327,7 @@ class EventParticipant extends Model implements HasMedia
     public function generateQRCode()
     {
         // 300px PNG with no quiet zone, as simple-qrcode made them before
-        $writer = new Writer(new ImageRenderer(new RendererStyle(300, 0), new ImagickImageBackEnd()));
+        $writer = new Writer(new GDLibRenderer(300, 0));
         $qr = $writer->writeString($this->getTicketUrl(), 'UTF-8');
         if ($this->hasMedia('qr')) {
             $this->clearMediaCollection('qr');

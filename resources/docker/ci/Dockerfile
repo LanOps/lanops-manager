@@ -5,13 +5,10 @@
 FROM php:8.5-cli
 
 RUN apt-get update -q \
-    && apt-get install -yq --no-install-recommends git unzip libfreetype-dev libjpeg62-turbo-dev libpng-dev libmagickwand-dev \
+    && apt-get install -yq --no-install-recommends git unzip libfreetype-dev libjpeg62-turbo-dev libpng-dev \
     && rm -rf /var/lib/apt/lists/*
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install bcmath exif gd pdo_mysql
-
-# imagick renders the PNG ticket QR codes (same version as the app image)
-RUN pecl install imagick-3.8.1 && docker-php-ext-enable imagick
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
