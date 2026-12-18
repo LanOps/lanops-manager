@@ -10,12 +10,9 @@
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.9",
         "chart.js": "^4.6.1",
-        "esbuild": "^0.28.2",
-        "jquery": "^4.0.0",
+        "jodit": "^4.22.3",
         "laravel-vite-plugin": "^3.2.1",
         "sass": "^1.108.2",
-        "spotlight.js": "^0.7.8",
-        "summernote": "^0.9.1",
         "vite": "^8.3.8"
     },
     "type": "module"
