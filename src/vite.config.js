@@ -4,6 +4,10 @@ import laravel from 'laravel-vite-plugin';
 // import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
+    build: {
+        // The admin rich text editor (Jodit, ~760 kB) is one lazy chunk, only fetched on editor pages
+        chunkSizeWarningLimit: 800,
+    },
     css: {
         preprocessorOptions: {
             scss: {
