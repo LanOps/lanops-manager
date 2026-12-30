@@ -4,7 +4,8 @@ import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/700.css';
 
-// Gallery lightbox, only fetched on pages with .spotlight links
-if (document.querySelector('.spotlight')) {
-    import('spotlight.js/dist/spotlight.bundle.js');
+// Gallery lightbox, only fetched on pages with lightbox links
+const lightboxLinks = [...document.querySelectorAll('a[data-lightbox]')];
+if (lightboxLinks.length) {
+    import('./gallery-lightbox').then(({ initLightbox }) => initLightbox(lightboxLinks));
 }
